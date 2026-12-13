@@ -20,13 +20,13 @@ this English README takes precedence.
 
 ### Presentation language
 
-Use `--language en` or `--language it` to select the language of five
-section headings in the human-readable CLI report. Other values fall back to
+Use `--language en` or `--language it` to select the language of the
+human-readable CLI report. Other values fall back to
 English and show a notice on stderr. Omitting the option preserves the existing
-mixed-language output. The package has no GUI; other text is not localized by
-this option.
+mixed-language output. The package has no GUI; command help and error
+messages are not localized by this option.
 
-These headings come from deterministic strings. Numeric formatting,
+Report labels and explanations come from deterministic catalogs. Numeric formatting,
 machine-readable identifiers, JSON output, the Python analysis API, validation,
 and exit codes do not depend on the language.
 

@@ -72,7 +72,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--language",
         metavar="LANG",
-        help="Report headings: en or it; other values fall back to en.",
+        help="Console report language: en or it; other values fall back to en.",
     )
     return parser.parse_args(argv)
 
