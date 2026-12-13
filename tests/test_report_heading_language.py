@@ -62,7 +62,9 @@ def run_cli(directory, content, options=(), language=None):
         ),
     ],
 )
-def test_language_changes_only_console_headings(tmp_path, content, options, english_gap, italian_gap):
+def test_language_changes_only_console_headings(
+    tmp_path, content, options, english_gap, italian_gap
+):
     legacy, legacy_json = run_cli(tmp_path, content, options)
     en, en_json = run_cli(tmp_path, content, options, "en")
     it, it_json = run_cli(tmp_path, content, options, "it")
@@ -76,7 +78,9 @@ def test_language_changes_only_console_headings(tmp_path, content, options, engl
 
     words = "Valutazione N-gram e baseline (split 80/20)"
     assert words in legacy.stdout
-    assert en.stdout == legacy.stdout.replace(words, "N-gram evaluation and baselines (80/20 split)")
+    assert en.stdout == legacy.stdout.replace(
+        words, "N-gram evaluation and baselines (80/20 split)"
+    )
     assert EN in legacy.stdout and english_gap in legacy.stdout
     transformed = (
         legacy.stdout.replace(EN, IT)
