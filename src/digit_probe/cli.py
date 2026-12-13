@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Sequence
 
 from .core import AnalysisConfig, analyze_digits, analyze_integer_symbols
-from .reporting import render_human_report, report_mapping
+from .reporting import render_human_report, report_mapping, resolve_heading_language
 
 
 def read_digits_file(path: str, n: int | None = None) -> list[int]:
@@ -68,6 +69,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=5000,
         help="R massimo per SchurProbe (default: 5000)",
     )
+    parser.add_argument(
+        "--language",
+        metavar="LANG",
+        help="Report headings: en or it; other values fall back to en.",
+    )
     return parser.parse_args(argv)
 
 
@@ -88,7 +94,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
     else:
         result = analyze_digits(read_digits_file(args.file, args.n), config)
-    print(render_human_report(result), end="")
+    heading_language = args.language
+    if heading_language is not None:
+        resolved = resolve_heading_language(heading_language)
+        if resolved != heading_language:
+            print("Unknown report heading language; using English (en).", file=sys.stderr)
+        heading_language = resolved
+    print(render_human_report(result, heading_language=heading_language), end="")
     if args.report_json:
         with Path(args.report_json).open("w", encoding="utf8") as output_file:
             json.dump(report_mapping(result), output_file, ensure_ascii=False, indent=2)
