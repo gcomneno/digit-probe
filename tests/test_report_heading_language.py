@@ -1,6 +1,7 @@
-"""Regression coverage for opt-in console headings."""
+"""Regression coverage for opt-in human-readable console reports."""
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -60,9 +61,15 @@ def run_cli(directory, content, options=(), language=None):
             "Gaps summary (count, mean gap):",
             "Riepilogo delle distanze (conteggio, distanza media):",
         ),
+        (
+            "0" * 100,
+            (),
+            "Gaps summary (count, mean gap):",
+            "Riepilogo delle distanze (conteggio, distanza media):",
+        ),
     ],
 )
-def test_language_changes_only_console_headings(
+def test_language_changes_report_copy_not_values(
     tmp_path, content, options, english_gap, italian_gap
 ):
     legacy, legacy_json = run_cli(tmp_path, content, options)
@@ -76,20 +83,26 @@ def test_language_changes_only_console_headings(
     assert fallback.stderr == "Unknown report heading language; using English (en).\n"
     assert fallback.stdout == en.stdout
 
-    words = "Valutazione N-gram e baseline (split 80/20)"
-    assert words in legacy.stdout
-    assert en.stdout == legacy.stdout.replace(
-        words, "N-gram evaluation and baselines (80/20 split)"
-    )
     assert EN in legacy.stdout and english_gap in legacy.stdout
-    transformed = (
-        legacy.stdout.replace(EN, IT)
-        .replace(english_gap, italian_gap)
-        .replace("Z-scores per digit:", "Punteggi Z per cifra:")
-    )
-    assert it.stdout == transformed
+    assert "Valutazione N-gram e baseline (split 80/20)" in legacy.stdout
+    assert "probabilità uniforme" in legacy.stdout
+    assert EN in en.stdout and english_gap in en.stdout
+    assert "Uniform probability (1/alphabet):" in en.stdout
+    assert "Compression ratio" in en.stdout and "The comparison with" in en.stdout
+    assert IT in it.stdout and italian_gap in it.stdout
+    assert "Chi quadrato" in it.stdout and "Rapporto di compressione" in it.stdout
+    assert "SchurProbe (primi 5000 simboli):" in it.stdout
+
+    for stable in ('ngram["1"]', "holdout[2:]", "triples=", "count=", "expected≈"):
+        assert all(stable in result.stdout for result in (legacy, en, it))
+    # Every numeric value and fixed missing/infinite marker survives, in order.
+    snapshot_tokens = re.compile(r"(?<!\w)[+-]?\d+(?:,\d{3})*(?:\.\d+)?%?|\bn/a\b|\bnan\b|\binf\b")
+    assert snapshot_tokens.findall(legacy.stdout) == snapshot_tokens.findall(en.stdout)
+    assert snapshot_tokens.findall(legacy.stdout) == snapshot_tokens.findall(it.stdout)
     if content == "0":
         assert "n/a" in legacy.stdout and "n/a" in it.stdout
+    if content == "0" * 100:
+        assert "below ~0.44" in en.stdout and "sotto ~0.44" in it.stdout
 
 
 @pytest.mark.parametrize("language", [None, "en", "it", "unsupported"])
