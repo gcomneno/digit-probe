@@ -79,8 +79,37 @@ def _percentage(value: float, precision: int = 4) -> str:
     return "n/a" if math.isnan(value) else f"{value * 100:.{precision}f}%"
 
 
-def render_human_report(result: AnalysisResult) -> str:
+_REPORT_HEADINGS = {
+    "en": {
+        "zscores": "Z-scores per digit:",
+        "gaps_digits": "Gaps summary (count, mean gap):",
+        "gaps_integers": "Gaps summary (top-5 symbols by freq):",
+        "autocorr": "Autocorrelation (lags 1..5):",
+        "ngram": "N-gram evaluation and baselines (80/20 split)",
+    },
+    "it": {
+        "zscores": "Punteggi Z per cifra:",
+        "gaps_digits": "Riepilogo delle distanze (conteggio, distanza media):",
+        "gaps_integers": "Riepilogo delle distanze (5 simboli più frequenti):",
+        "autocorr": "Autocorrelazione (ritardi 1..5):",
+        "ngram": "Valutazione N-gram e baseline (split 80/20)",
+    },
+}
+_LEGACY_HEADINGS = {**_REPORT_HEADINGS["en"], "ngram": _REPORT_HEADINGS["it"]["ngram"]}
+
+
+def resolve_heading_language(requested: str) -> str:
+    """Resolve an explicit report heading language, with English as fallback."""
+    return requested if requested in _REPORT_HEADINGS else "en"
+
+
+def render_human_report(result: AnalysisResult, *, heading_language: str | None = None) -> str:
     """Render the established ordinary console report without printing it."""
+    i18n = (
+        _LEGACY_HEADINGS
+        if heading_language is None
+        else _REPORT_HEADINGS[resolve_heading_language(heading_language)]
+    )
     lines: list[str] = []
     if result.mode == "digits":
         lines.append(f"MODE: digits  |  TOTAL DIGITS: {result.sample_size}")
@@ -89,7 +118,7 @@ def render_human_report(result: AnalysisResult) -> str:
         lines.extend(
             [
                 f"\nChi-square (10 bins): {result.chi_square:.4f} (expected per bin={result.expected_per_bin:.2f})\n",
-                "Z-scores per digit:",
+                i18n["zscores"],
             ]
         )
         lines.extend(
@@ -99,7 +128,7 @@ def render_human_report(result: AnalysisResult) -> str:
         lines.append(
             f"Runs test (even/odd): Z={result.runs.z_score:.3f}, p={result.runs.p_two_tailed:.3f}\n"
         )
-        lines.append("Gaps summary (count, mean gap):")
+        lines.append(i18n["gaps_digits"])
         for digit in range(result.alphabet):
             gap = result.gaps[digit]
             mean = f"{gap.mean:.2f}" if math.isfinite(gap.mean) else "inf"
@@ -118,14 +147,14 @@ def render_human_report(result: AnalysisResult) -> str:
             f"Runs test (even/odd values): Z={result.runs.z_score:.3f}, "
             f"p={result.runs.p_two_tailed:.3f}\n"
         )
-        lines.append("Gaps summary (top-5 symbols by freq):")
+        lines.append(i18n["gaps_integers"])
         for symbol, _ in sorted(result.counts.items(), key=lambda item: (-item[1], item[0]))[:5]:
             gap = result.gaps[symbol]
             mean = f"{gap.mean:.2f}" if math.isfinite(gap.mean) else "inf"
             lines.append(f"  {symbol}: {gap.count} gaps, mean {mean}")
         lines.append("")
 
-    lines.append("Autocorrelation (lags 1..5):")
+    lines.append(i18n["autocorr"])
     for lag in [1, 2, 3, 4, 5]:
         lines.append(f"  lag {lag}: {_signed(result.autocorr[lag], 4)}")
     lines.append("")
@@ -146,7 +175,7 @@ def render_human_report(result: AnalysisResult) -> str:
         lines.append("")
     else:
         lines.append(f"Compression ratio (zlib over 'ints text'): {result.compress_ratio:.4f}\n")
-    lines.append("Valutazione N-gram e baseline (split 80/20)")
+    lines.append(i18n["ngram"])
     uniform_baseline = 1.0 / result.alphabet
     majority_baseline = result.ngram_accuracy[1]
     lines.append(f"  probabilità uniforme (1/alfabeto): {_percentage(uniform_baseline)}")

@@ -14,8 +14,26 @@ Digit Probe produces **descriptive measurements**. It does not by itself establi
 > Development status: **Beta**.
 > Version `1.0.0` marks the first intentionally stable public package/API surface; it does not mean that Digit Probe is a productionized service or product.
 
-Italian presentation copy:
-https://github.com/gcomneno/digit-probe/blob/main/README.it.md
+English (`en`) is the canonical source for public package documentation.
+[Italian (`it`) presentation copy](README.it.md) is derived; if the two differ,
+this English README takes precedence.
+
+### Presentation language
+
+Use `--language en` or `--language it` to select the language of five
+section headings in the human-readable CLI report. Other values fall back to
+English and show a notice on stderr. Omitting the option preserves the existing
+mixed-language output. The package has no GUI; other text is not localized by
+this option.
+
+These headings come from deterministic strings. Numeric formatting,
+machine-readable identifiers, JSON output, the Python analysis API, validation,
+and exit codes do not depend on the language.
+
+If dynamic prose ever needs translation, use the provider-independent
+[GiadaWare AI Translation Contract](https://github.com/gcomneno/giadaware-ai/blob/main/docs/TRANSLATION-CONTRACT.md).
+Static strings need no translation provider at runtime, and translation failure
+must leave the canonical source intact.
 
 ---
 
