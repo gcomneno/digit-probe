@@ -58,12 +58,12 @@ jobs:
         run: |
           PACKAGE_VERSION="$(
             python - <<'PYVERSION'
-import tomllib
-from pathlib import Path
+          import tomllib
+          from pathlib import Path
 
-data = tomllib.loads(Path("pyproject.toml").read_text())
-print(data["project"]["version"])
-PYVERSION
+          data = tomllib.loads(Path("pyproject.toml").read_text())
+          print(data["project"]["version"])
+          PYVERSION
           )"
 
           EXPECTED_TAG="v${PACKAGE_VERSION}"
